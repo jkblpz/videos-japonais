@@ -20,15 +20,17 @@ button{font:500 16px/1.35 inherit;font-family:inherit;color:inherit;background:v
 .q{font-size:20px;font-weight:500}.rep{display:grid;gap:9px}.rep button{text-align:left;padding:12px 16px;opacity:1}.rep .bon{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg));font-weight:700}.rep .faux{border-color:var(--shu);background:color-mix(in srgb,var(--shu) 12%,var(--bg))}
 .av{height:6px;border-radius:4px;background:var(--soft);overflow:hidden}.av i{display:block;height:100%;background:var(--shu)}.depot{border:2px dashed color-mix(in srgb,var(--ink) 28%,var(--bg));border-radius:18px;padding:22px;text-align:center;display:grid;gap:10px;justify-items:center}
 #bul{position:absolute;z-index:20;width:min(400px,calc(100vw - 24px));background:var(--bg);border:1.5px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:0 10px 34px rgba(0,0,0,.2);display:grid;gap:9px}#bul .gr{font-size:25px;line-height:1.9}#bul details{border-top:1px solid var(--line);padding-top:8px}#bul summary{cursor:pointer}#bul summary b{color:var(--mid)}#bul .regle{margin-top:6px;line-height:1.75}
+[hidden]{display:none!important}#retour{color:inherit}.liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}.carte{position:relative;border:1.5px solid var(--line);border-radius:18px;overflow:hidden}.carte:hover{border-color:var(--ink)}.carte a{display:block;color:inherit;text-decoration:none}.carte img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--soft)}.ct{display:grid;gap:3px;padding:13px 16px 15px}.ct strong{font-size:19px}.ret{position:absolute;right:16px;bottom:13px;background:var(--bg)}.liste .depot{align-content:center}
 .mots{list-style:none;margin:0;padding:0}.mots li{display:flex;gap:12px;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:7px 0}#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:11px 20px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}#toast.on{opacity:1}
 @media(max-width:600px){.page{padding:12px 14px 30px}h1{font-size:23px}.barre button{padding:9px 12px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<div class="page"><header><div><h1 id="titre"></h1><p class="s m" id="sous"></p></div><button class="lien" id="mode">Mode sombre</button></header>
-<div class="cols"><main class="pile"><div class="ecran"><div id="yt"></div></div><div id="bas"></div></main><aside class="cote"><div class="cadre"><div class="ong" id="ong"></div><div id="panneau" aria-live="polite"></div></div></aside></div></div>
-<div id="toast" role="status"></div>
+<div class="page"><header><div><a href="#" id="retour" class="s" hidden>← Toutes les vidéos</a><h1 id="titre"></h1><p class="s m" id="sous"></p></div><button class="lien" id="mode">Mode sombre</button></header>
+<div id="acc" class="pile" hidden></div>
+<div class="cols" id="film" hidden><main class="pile"><div class="ecran"><div id="yt"></div></div><div id="bas"></div></main><aside class="cote"><div class="cadre"><div class="ong" id="ong"></div><div id="panneau" aria-live="polite"></div></div></aside></div></div>
+<input type="file" id="fich" accept=".json,application/json" hidden><div id="toast" role="status"></div>
 <script>
-/* Les questions sont écrites pour ce site. Les sous-titres viennent d'un fichier personnel, gardé dans ce navigateur : ils ne sont pas dans le site. */
-const V = { yt: 'VP9wGOuYfak', t: 'Un gâteau de Noël japonais', ch: 'Speak Japanese Naturally', pub: [1018, 1065], q: [
+/* Les questions sont écrites pour ce site. Les sous-titres, et les vidéos ajoutées, viennent de fichiers personnels gardés dans ce navigateur : ils ne sont pas dans le site. */
+const BASE = { VP9wGOuYfak: { id: 'VP9wGOuYfak', titre: 'Un gâteau de Noël japonais', chaine: 'Speak Japanese Naturally', duree: '21 min', niveau: 'N4', pub: [1018, 1065], q: [
   [25, 37, 'Pourquoi faut-il des œufs frais ?', 'Sinon, le gâteau ne gonfle pas', ['Sinon, le gâteau a mauvais goût', 'Sinon, le gâteau brûle trop vite'], 'ふくらむ : gonfler. 使[つか]わないと : si on n\'utilise pas.'],
   [37, 48.8, 'Quel est le gâteau de Noël préféré des Japonais ?', 'Crème blanche et fraises', ['Crème au chocolat et noix', 'Glace à la vanille et fruits'], '白[しろ]い クリーム, la crème blanche, et いちご, les fraises.'],
   [161, 171.8, 'Quel genre de beurre utilise-t-elle ?', 'Du beurre sans sel', ['Du beurre sans sucre', 'Du beurre allégé en gras'], '食塩[しょくえん] : le sel. 不[ふ] : « pas ». 使用[しよう] : l\'utilisation. Elle l\'explique juste après.'],
@@ -39,36 +41,51 @@ const V = { yt: 'VP9wGOuYfak', t: 'Un gâteau de Noël japonais', ch: 'Speak Jap
   [902, 924.8, 'Pourquoi achète-t-elle des fruits ?', 'Pour les offrir à sa professeure de kimono', ['Pour finir la décoration de son gâteau', 'Pour préparer le déjeuner de son fils'], '着物[きもの] の 先生[せんせい] : la professeure de kimono, qui vient chez elle ce soir-là.'],
   [1081, 1099.8, 'Que découvre-t-elle au sujet du sapin du magasin ?', 'Il est à vendre', ['C\'est un vrai arbre', 'Il ne s\'allume plus'], 'Elle le prenait pour une décoration, 飾[かざ]り, mais il avait un prix.'],
   [1144, 1160.8, 'Pourquoi est-elle si contente à la librairie ?', 'Un de ses livres a peut-être été vendu', ['Son livre préféré est en réduction', 'Une lectrice l\'a reconnue dans le rayon'], 'Il y en avait 5冊[ごさつ], cinq. Il en manque un, et elle dit かもしれません, « peut-être ».']
-] };
+] } };
 const $ = s => document.querySelector(s), E = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const lis = (k, d) => { try { return JSON.parse(localStorage.getItem('jv:' + k)) ?? d; } catch { return d; } }, ecris = (k, v) => { try { localStorage.setItem('jv:' + k, JSON.stringify(v)); return true; } catch { return false; } };
 const RB = /([\u3400-\u9fff々〆ヶ0-9０-９,]+)\[([^\]]+)\]/g, furi = s => E(s).replace(RB, '<ruby>$1<rt>$2</rt></ruby>'), brut = s => String(s).replace(RB, '$1'), mm = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 /* du japonais au milieu d'une phrase française */
 const mixte = s => furi(s).replace(/ (?=[\u3040-\u30ff])/g, ' ');
 const toast = t => { const z = $('#toast'); z.textContent = t; z.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => z.classList.remove('on'), 3200); };
-let st = lis('st:' + V.yt), R = { ja: 1, kana: 1, fr: 0, stop: 0, quiz: 1, v: 1, ...lis('regl', {}) }, Q = lis('q:' + V.yt, {}), M = lis('mots', []), J = null, pret = false, i = -1, vu = -1, dern = 0, ong = 'quiz', cur = null, repris = false, melange = {}, fige = null;
-const N = V.q.length, bonnes = () => Object.values(Q).filter(x => x.ok).length;
-$('#titre').textContent = V.t; $('#sous').textContent = `Vidéo de ${V.ch}, sur YouTube`;
+const catalogue = () => { const l = lis('liste', []); return [...Object.values(BASE), ...l.filter(x => !BASE[x.id])]; };
+let V = null, st = null, R = { ja: 1, kana: 1, fr: 0, stop: 0, quiz: 1, v: 1, ...lis('regl', {}) }, Q = {}, M = lis('mots', []), J = null, pret = false, i = -1, vu = -1, dern = 0, ong = 'quiz', cur = null, repris = false, melange = {}, fige = null, horl = 0, apiOk = false, depart = null;
+const N = () => V.q.length, bonnes = () => Object.values(Q).filter(x => x.ok).length;
+/* ---------- l'accueil : toutes les vidéos ---------- */
+function accueil() {
+  ferme(); document.title = 'Mes vidéos en japonais'; $('#titre').textContent = 'Mes vidéos en japonais'; $('#sous').textContent = 'Choisis une vidéo, ou ajoutes-en une.'; $('#retour').hidden = true; $('#film').hidden = true; const z = $('#acc'); z.hidden = false;
+  z.innerHTML = `<div class="liste">${catalogue().map(v => { const q = Object.values(lis('q:' + v.id, {})), t = lis('t:' + v.id, 0); return `<div class="carte"><a href="#v=${E(v.id)}"><img src="https://i.ytimg.com/vi/${E(v.id)}/hqdefault.jpg" alt="" loading="lazy"><span class="ct"><strong>${E(v.titre)}</strong><span class="s m">${[v.chaine, v.duree, v.niveau].filter(Boolean).map(E).join(', ')}</span><span class="s m">${q.length ? `${q.filter(x => x.ok).length} sur ${q.length} aux questions${q.length < v.q.length ? `, encore ${v.q.length - q.length}` : ''}` : t > 20 ? `Arrêtée à ${mm(t)}` : 'Pas encore regardée'}</span></span></a>${BASE[v.id] ? '' : `<button class="lien ret" data-r1="${E(v.id)}">Retirer</button>`}</div>`; }).join('')}
+  <div class="depot"><h2>Ajouter une vidéo</h2><p class="m s">Dépose ici le fichier préparé par Claude. Il reste dans ce navigateur.</p><button class="go" id="choix">Choisir un fichier</button></div></div>
+  <section class="cadre"><h2>Mes mots</h2><div id="mesmots" style="margin-top:10px">${hMots()}</div></section>`;
+}
+const hMots = () => M.length ? `<ul class="mots">${M.map((m, k) => `<li><span><span lang="ja" style="font-size:20px">${furi(m[0])}</span><br><span class="s m">${mixte(m[1])}</span></span><button class="lien" data-x="${k}">Retirer</button></li>`).join('')}</ul><p class="row" style="margin-top:14px"><button id="copie">Copier la liste</button><span class="s m">À coller dans Mon japonais, onglet Mots de la vidéo.</span></p>` : '<p class="m">Touche un mot dans les sous-titres, puis « Garder ce mot ». Il arrivera ici.</p>';
+function ferme() { bulle(); clearInterval(horl); if (V && pret) ecris('t:' + V.id, temps()); try { J?.destroy?.(); } catch { } J = null; pret = false; V = null; }
+function ouvre(id, t) {
+  const v = catalogue().find(x => x.id === id); if (!v) return void (location.hash = ''); ferme(); V = v; st = lis('st:' + id); Q = lis('q:' + id, {}); cur = null; melange = {}; i = -1; vu = -1; fige = null; repris = false; ong = 'quiz'; depart = t ?? lis('t:' + id, 0); dern = depart; tic.s = depart;
+  document.title = v.titre; $('#titre').textContent = v.titre; $('#sous').textContent = `Vidéo de ${v.chaine}, sur YouTube`; $('#retour').hidden = false; $('#acc').hidden = true; $('#film').hidden = false; $('.ecran').innerHTML = '<div id="yt"></div>'; bas(); panneau(); lance(); scrollTo(0, 0);
+}
+function route() { const h = new URLSearchParams(location.hash.slice(1)), id = h.get('v'), t = h.has('t') ? Math.max(0, +h.get('t') || 0) : null; if (!id) return accueil(); if (V?.id === id) { if (t !== null) va(t); return; } ouvre(id, t); }
 /* ---------- YouTube ---------- */
-window.onYouTubeIframeAPIReady = () => { J = new YT.Player('yt', { videoId: V.yt, host: 'https://www.youtube-nocookie.com', playerVars: { rel: 0, playsinline: 1, cc_load_policy: 0, iv_load_policy: 3, hl: 'fr', origin: location.origin, start: Math.floor(lis('t:' + V.yt, 0)) }, events: {
-  onReady: () => { pret = true; J.setPlaybackRate(R.v); setInterval(tic, 100); }, onStateChange: () => boutons(),
-  onError: () => { $('.ecran').innerHTML = `<p style="color:#fff;padding:24px">YouTube refuse de lire cette vidéo ici. <a style="color:#fff" href="https://www.youtube.com/watch?v=${V.yt}" target="_blank" rel="noopener">Ouvrir sur YouTube</a></p>`; } } }); };
+window.onYouTubeIframeAPIReady = () => { apiOk = true; lance(); };
+function lance() { if (!apiOk || !V || J) return; const moi = V; J = new YT.Player('yt', { videoId: V.id, host: 'https://www.youtube-nocookie.com', playerVars: { rel: 0, playsinline: 1, cc_load_policy: 0, iv_load_policy: 3, hl: 'fr', origin: location.origin, start: Math.floor(depart) }, events: {
+  onReady: () => { if (V !== moi) return; pret = true; J.setPlaybackRate(R.v); clearInterval(horl); horl = setInterval(tic, 100); }, onStateChange: () => boutons(),
+  onError: () => { $('.ecran').innerHTML = `<p style="color:#fff;padding:24px">YouTube refuse de lire cette vidéo ici. <a style="color:#fff" href="https://www.youtube.com/watch?v=${V.id}" target="_blank" rel="noopener">Ouvrir sur YouTube</a></p>`; } } }); }
 { const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => toast('YouTube ne répond pas. Vérifie ta connexion ou ton bloqueur de publicités.'); document.head.append(s); }
 const temps = () => pret ? J.getCurrentTime() || 0 : 0, joue = () => pret && J.getPlayerState() === 1, lire = () => pret && J.playVideo(), pause = () => pret && J.pauseVideo(), va = t => { if (!pret) return; dern = t; fige = null; J.seekTo(Math.max(0, t), true); };
 const finP = k => st.l[k + 1]?.[0] ?? st.l[k][0] + 6;
 function tic() {
-  const t = temps(), pas = t - dern; if (Math.abs(t - (tic.s || 0)) > 5) { tic.s = t; ecris('t:' + V.yt, t); }
+  const t = temps(), pas = t - dern; if (Math.abs(t - (tic.s || 0)) > 5) { tic.s = t; ecris('t:' + V.id, t); }
   /* la vidéo s'arrête quand la réponse vient d'être dite */
   if (joue() && R.quiz && pas > 0 && pas < 1.5) { const n = V.q.findIndex((q, k) => dern < q[1] && t >= q[1] && !Q[k]); if (n >= 0) { pause(); cur = n; ong = 'quiz'; panneau(); $('#panneau').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
   if (st) {
     if (joue() && R.stop && i >= 0 && pas > 0 && pas < 1.5) { const f = finP(i) - .12; if (dern < f && t >= f && fige !== i) { fige = i; pause(); } }
     if (fige === null || joue()) { let k = -1; while (k + 1 < st.l.length && st.l[k + 1][0] <= t + .05) k++; if (fige !== null && k !== fige) fige = null; if (k !== i && !(fige !== null)) { i = k; phrase(); } }
   }
-  const p = $('#pub'); if (p) p.hidden = !(t >= V.pub[0] && t < V.pub[1]); dern = t;
+  const p = $('#pub'); if (p) p.hidden = !(V.pub && t >= V.pub[0] && t < V.pub[1]); dern = t;
 }
 /* ---------- les sous-titres ---------- */
 function bas() {
-  if (!st) { $('#bas').innerHTML = `<div class="depot" id="depot"><h2>Ajoute tes sous-titres</h2><p class="m s">Dépose ici le fichier « Sous-titres Fumi.json ». Il reste dans ce navigateur, il n'est envoyé nulle part.</p><button class="go" id="choix">Choisir le fichier</button><input type="file" id="fich" accept=".json,application/json" hidden></div>`; return; }
+  if (!st) { $('#bas').innerHTML = `<div class="depot" id="depot"><h2>Ajoute tes sous-titres</h2><p class="m s">Dépose ici le fichier de sous-titres de cette vidéo. Il reste dans ce navigateur, il n'est envoyé nulle part.</p><button class="go" id="choix">Choisir le fichier</button></div>`; return; }
   $('#bas').innerHTML = `<div class="sst" id="sst"></div><div class="barre"><button data-b="prec" aria-label="Phrase précédente">‹ Avant</button><button data-b="redit">Réécouter la phrase</button><button class="go" id="play" data-b="play">Lire</button><button data-b="suiv" aria-label="Phrase suivante">Après ›</button><button data-b="trad" id="trad">Traduire</button><button data-b="vit" id="vit"></button><button class="go" id="pub" data-b="pub" hidden>Passer la publicité</button></div>
   <div class="opts" style="margin-top:12px">${[['ja', 'Japonais'], ['kana', 'Kana'], ['fr', 'Français en continu'], ['stop', 'Pause après chaque phrase'], ['quiz', 'Questions pendant la vidéo']].map(([k, t]) => `<label><input type="checkbox" data-r="${k}" ${R[k] ? 'checked' : ''}>${t}</label>`).join('')}</div>`; i = -2; vu = -1; boutons(); phrase();
 }
@@ -92,28 +109,36 @@ function mot(el) {
 function panneau() {
   $('#ong').innerHTML = [['quiz', 'Questions'], ['mots', `Mes mots${M.length ? ` (${M.length})` : ''}`]].map(([k, t]) => `<button data-o="${k}" aria-pressed="${ong === k}">${t}</button>`).join('');
   const z = $('#panneau'), n = Object.keys(Q).length;
-  if (ong === 'mots') { z.innerHTML = M.length ? `<ul class="mots">${M.map((m, k) => `<li><span><span lang="ja" style="font-size:20px">${furi(m[0])}</span><br><span class="s m">${mixte(m[1])}</span></span><button class="lien" data-x="${k}">Retirer</button></li>`).join('')}</ul><p style="margin-top:14px"><button id="copie">Copier la liste</button></p>` : '<p class="m">Touche un mot dans les sous-titres, puis « Garder ce mot ». Il arrivera ici.</p>'; return; }
+  if (ong === 'mots') { z.innerHTML = hMots(); return; }
   if (cur !== null) { const q = V.q[cur], r = Q[cur], l = melange[cur] ||= [q[3], ...q[4]].map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-    z.innerHTML = `<div class="pile"><p class="s m">Question ${cur + 1} sur ${N}</p><p class="q">${E(q[2])}</p><div class="rep">${l.map((x, k) => `<button data-c="${k}" ${r ? 'disabled' : ''} class="${r ? x === q[3] ? 'bon' : x === r.x ? 'faux' : '' : ''}">${E(x)}</button>`).join('')}</div>${r ? `<p><strong style="color:var(--${r.ok ? 'ok' : 'shu'})">${r.ok ? 'Oui !' : 'Non.'}</strong> <span lang="ja">${mixte(q[5])}</span></p><div class="row"><button class="go" id="cont">Continuer la vidéo</button><button id="passage">Réécouter le passage</button></div>` : '<div class="row"><button class="lien" id="passage">Réécouter avant de répondre</button></div>'}</div>`; return; }
+    z.innerHTML = `<div class="pile"><p class="s m">Question ${cur + 1} sur ${N()}</p><p class="q">${E(q[2])}</p><div class="rep">${l.map((x, k) => `<button data-c="${k}" ${r ? 'disabled' : ''} class="${r ? x === q[3] ? 'bon' : x === r.x ? 'faux' : '' : ''}">${E(x)}</button>`).join('')}</div>${r ? `<p><strong style="color:var(--${r.ok ? 'ok' : 'shu'})">${r.ok ? 'Oui !' : 'Non.'}</strong> <span lang="ja">${mixte(q[5])}</span></p><div class="row"><button class="go" id="cont">Continuer la vidéo</button><button id="passage">Réécouter le passage</button></div>` : '<div class="row"><button class="lien" id="passage">Réécouter avant de répondre</button></div>'}</div>`; return; }
   const p = V.q.findIndex((_, k) => !Q[k]);
-  z.innerHTML = `<div class="pile">${n ? `<p class="q">${bonnes()} sur ${n}</p><div class="av"><i style="width:${100 * n / N}%"></i></div>` : ''}${p < 0 ? '<p>Toutes les questions sont faites.</p>' : `<p>${n ? `Prochaine question vers ${mm(V.q[p][1])}.` : `${N} questions t'attendent. La vidéo s'arrête toute seule quand la réponse vient d'être dite.`}</p>${n ? `<div><button id="saute">Aller juste avant</button></div>` : ''}`}${n ? `<div class="s pile" style="gap:5px">${V.q.map((q, k) => Q[k] ? `<div class="row" style="flex-wrap:nowrap"><b style="color:var(--${Q[k].ok ? 'ok' : 'shu'})">${Q[k].ok ? 'Oui' : 'Non'}</b><button class="lien" style="text-align:left" data-q="${k}">${E(q[2])}</button></div>` : '').join('')}</div><div><button class="lien" id="refaire">Recommencer les questions</button></div>` : ''}</div>`;
+  z.innerHTML = `<div class="pile">${n ? `<p class="q">${bonnes()} sur ${n}</p><div class="av"><i style="width:${100 * n / N()}%"></i></div>` : ''}${p < 0 ? '<p>Toutes les questions sont faites.</p>' : `<p>${n ? `Prochaine question vers ${mm(V.q[p][1])}.` : `${N()} questions t'attendent. La vidéo s'arrête toute seule quand la réponse vient d'être dite.`}</p>${n ? `<div><button id="saute">Aller juste avant</button></div>` : ''}`}${n ? `<div class="s pile" style="gap:5px">${V.q.map((q, k) => Q[k] ? `<div class="row" style="flex-wrap:nowrap"><b style="color:var(--${Q[k].ok ? 'ok' : 'shu'})">${Q[k].ok ? 'Oui' : 'Non'}</b><button class="lien" style="text-align:left" data-q="${k}">${E(q[2])}</button></div>` : '').join('')}</div><div><button class="lien" id="refaire">Recommencer les questions</button></div>` : ''}</div>`;
 }
-function charge(txt) { let d; try { d = JSON.parse(txt); } catch { } if (!d?.l?.length || !d.r || d.id !== V.yt) return toast('Ce fichier ne va pas avec cette vidéo.'); st = d; if (!ecris('st:' + V.yt, d)) toast('Ton navigateur ne peut pas garder le fichier : il faudra le redonner la prochaine fois.'); bas(); }
+/* un fichier de vidéo : sous-titres seuls pour une vidéo connue, ou vidéo complète avec son titre et ses questions */
+function charge(txt) {
+  let d; try { d = JSON.parse(txt); } catch { } if (!d?.l?.length || !d.r || !/^[\w-]{11}$/.test(d.id || '')) return toast('Ce fichier n\'est pas un fichier de vidéo.'); const complet = Array.isArray(d.q) && d.titre && d.chaine;
+  if (!complet && !BASE[d.id]) return toast('Il manque le titre et les questions dans ce fichier.');
+  if (complet) { const { l, r, ...meta } = d; ecris('liste', [...lis('liste', []).filter(x => x.id !== d.id), meta]); } const garde = ecris('st:' + d.id, { id: d.id, l: d.l, r: d.r });
+  if (!garde) toast('Il n\'y a plus de place dans ce navigateur. Retire une vidéo, puis réessaie.'); else toast('Vidéo ajoutée');
+  if (V?.id === d.id) { st = { id: d.id, l: d.l, r: d.r }; bas(); } else if (V) toast('C\'est le fichier d\'une autre vidéo : elle est dans ta liste.'); else if (garde) location.hash = 'v=' + d.id;
+}
 /* ---------- les actions ---------- */
 document.addEventListener('click', e => {
   if (!e.target.isConnected) return;
   const m = e.target.closest('.mt'); if (m) return mot(m); if (!e.target.closest('#bul') && $('#bul')) bulle(); const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.b) B[d.b](); else if (d.o) { ong = d.o; panneau(); } else if (d.x) { M.splice(+d.x, 1); ecris('mots', M); panneau(); }
-  else if (d.c) { const q = V.q[cur], x = melange[cur][+d.c]; Q[cur] = { x, ok: x === q[3] ? 1 : 0 }; ecris('q:' + V.yt, Q); panneau(); $('#cont').focus({ preventScroll: true }); }
+  if (d.b) B[d.b](); else if (d.o) { ong = d.o; panneau(); } else if (d.x) { M.splice(+d.x, 1); ecris('mots', M); if (V) panneau(); else $('#mesmots').innerHTML = hMots(); }
+  else if (d.r1) { if (b.dataset.sur) { ecris('liste', lis('liste', []).filter(x => x.id !== d.r1)); try { ['st:', 'q:', 't:'].forEach(k => localStorage.removeItem('jv:' + k + d.r1)); } catch { } accueil(); } else { b.dataset.sur = 1; b.textContent = 'Toucher encore pour retirer'; } }
+  else if (d.c) { const q = V.q[cur], x = melange[cur][+d.c]; Q[cur] = { x, ok: x === q[3] ? 1 : 0 }; ecris('q:' + V.id, Q); panneau(); $('#cont').focus({ preventScroll: true }); }
   else if (d.q) { cur = +d.q; panneau(); }
   else if (b.id === 'cont') { cur = null; panneau(); lire(); } else if (b.id === 'passage') { const q = V.q[cur]; va(q[0]); lire(); } else if (b.id === 'saute') { va(V.q[V.q.findIndex((_, k) => !Q[k])][0]); lire(); }
-  else if (b.id === 'refaire') { Q = {}; melange = {}; cur = null; ecris('q:' + V.yt, Q); panneau(); } else if (b.id === 'choix') $('#fich').click();
-  else if (b.id === 'copie') navigator.clipboard.writeText(M.map(m => `${brut(m[0])} : ${m[1]}`).join('\n')).then(() => toast('Liste copiée'), () => toast('La copie n\'a pas marché'));
+  else if (b.id === 'refaire') { Q = {}; melange = {}; cur = null; ecris('q:' + V.id, Q); panneau(); } else if (b.id === 'choix') $('#fich').click();
+  else if (b.id === 'copie') navigator.clipboard.writeText(M.map(m => `${m[0]} = ${m[1]}`).join('\n')).then(() => toast('Liste copiée'), () => toast('La copie n\'a pas marché'));
   else if (b.id === 'mode') { const n = sombre() ? 'jour' : 'nuit'; ecris('mode', n); mode(n); }
 });
-document.addEventListener('change', async e => { const k = e.target.dataset?.r; if (k) { R[k] = e.target.checked ? 1 : 0; ecris('regl', R); if (k === 'stop') fige = null; phrase(); } if (e.target.id === 'fich' && e.target.files[0]) charge(await e.target.files[0].text()); });
+document.addEventListener('change', async e => { const k = e.target.dataset?.r; if (k) { R[k] = e.target.checked ? 1 : 0; ecris('regl', R); if (k === 'stop') fige = null; phrase(); } if (e.target.id === 'fich' && e.target.files[0]) { const f = await e.target.files[0].text(); e.target.value = ''; charge(f); } });
 document.addEventListener('dragover', e => e.preventDefault()); document.addEventListener('drop', async e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) charge(await f.text()); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') return bulle(); if (e.target.classList?.contains('mt') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); return mot(e.target); } if (/^(INPUT|BUTTON|SUMMARY)$/.test(e.target.tagName) && e.key === ' ' || e.metaKey || e.ctrlKey || e.altKey || !st) return; const a = { ' ': 'play', ArrowLeft: 'prec', ArrowRight: 'suiv', r: 'redit', t: 'trad' }[e.key]; if (a) { e.preventDefault(); B[a](); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') return bulle(); if (e.target.classList?.contains('mt') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); return mot(e.target); } if (/^(INPUT|BUTTON|SUMMARY)$/.test(e.target.tagName) && e.key === ' ' || e.metaKey || e.ctrlKey || e.altKey || !st || !V) return; const a = { ' ': 'play', ArrowLeft: 'prec', ArrowRight: 'suiv', r: 'redit', t: 'trad' }[e.key]; if (a) { e.preventDefault(); B[a](); } });
 const sombre = () => { const m = document.documentElement.dataset.mode; return m ? m === 'nuit' : matchMedia('(prefers-color-scheme:dark)').matches; }, mode = m => { if (m) document.documentElement.dataset.mode = m; $('#mode').textContent = sombre() ? 'Mode clair' : 'Mode sombre'; };
-mode(lis('mode')); bas(); panneau();
+mode(lis('mode')); addEventListener('hashchange', route); addEventListener('pagehide', () => { if (V && pret) ecris('t:' + V.id, temps()); }); route();
 </script></body></html>
