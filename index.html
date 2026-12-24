@@ -24,8 +24,10 @@ button{font:500 16px/1.35 inherit;font-family:inherit;color:inherit;background:v
 [hidden]{display:none!important}#retour{color:inherit}.liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}.carte{position:relative;border:1.5px solid var(--line);border-radius:18px;overflow:hidden}.carte:hover{border-color:var(--ink)}.carte a{display:block;color:inherit;text-decoration:none}.carte img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--soft)}.ct{display:grid;gap:3px;padding:13px 16px 15px}.ct strong{font-size:19px}.ret{position:absolute;right:16px;bottom:13px;background:var(--bg)}.liste .depot{align-content:center}
 .mots{list-style:none;margin:0;padding:0}.mots li{display:flex;gap:12px;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:7px 0}#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:11px 20px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}#toast.on{opacity:1}
 @media(max-width:600px){.page{padding:12px 14px 30px}h1{font-size:23px}.barre button{padding:9px 12px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.etp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.etp button{display:flex;gap:10px;align-items:center;text-align:left;padding:8px 14px}.etp i{font-style:normal;font-weight:700;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line)}.etp [aria-current]{border-color:var(--shu)}.etp [aria-current] i{background:var(--shu);border-color:var(--shu);color:var(--on)}.etp .fait i{background:var(--ok);border-color:var(--ok);color:var(--bg)}@media(max-width:600px){.etp button{display:grid;justify-items:center;text-align:center;font-size:13px;padding:8px 4px}}
 </style></head><body>
 <div class="page"><header><div><a href="#" id="retour" class="s" hidden>← Toutes les vidéos</a><h1 id="titre"></h1><p class="s m" id="sous"></p></div><button class="lien" id="mode">Mode sombre</button></header>
+<nav class="etp" id="etp" aria-label="Étapes" hidden></nav>
 <div id="acc" class="pile" hidden></div>
 <div class="cols" id="film" hidden><main class="pile"><div class="ecran"><div id="yt"></div></div><div id="bas"></div></main><aside class="cote"><div class="cadre"><div class="ong" id="ong"></div><div id="panneau" aria-live="polite"></div></div></aside></div></div>
 <input type="file" id="fich" accept=".json,application/json" hidden><div id="toast" role="status"></div>
@@ -43,6 +45,14 @@ const BASE = { VP9wGOuYfak: { id: 'VP9wGOuYfak', titre: 'Un gâteau de Noël jap
   [1081, 1099.8, 'Que découvre-t-elle au sujet du sapin du magasin ?', 'Il est à vendre', ['C\'est un vrai arbre', 'Il ne s\'allume plus'], 'Elle le prenait pour une décoration, 飾[かざ]り, mais il avait un prix.'],
   [1144, 1160.8, 'Pourquoi est-elle si contente à la librairie ?', 'Un de ses livres a peut-être été vendu', ['Son livre préféré est en réduction', 'Une lectrice l\'a reconnue dans le rayon'], 'Il y en avait 5冊[ごさつ], cinq. Il en manque un, et elle dit かもしれません, « peut-être ».']
 ] } };
+/* des questions en plus pour les extraits du jour */
+const PLUS = { yYXTI4Wu4Lk: [
+  [476, 490.5, 'Quel jour est-ce, et vers quelle heure ?', 'Mercredi, vers 10 heures', ['Samedi, vers 10 heures', 'Mercredi, vers midi'], '水曜日[すいようび] : mercredi. 平日[へいじつ] : un jour de semaine. ぐらい : environ.'],
+  [685, 710.5, 'Que doit-il faire à 11 heures ?', 'Rendre sa chambre d\'hôtel', ['Retrouver ses amis au parc', 'Prendre le train du retour'], 'チェックアウト : rendre la chambre. その 前[まえ] に : avant ça.'],
+  [861, 885.5, 'Pourquoi ne met-il pas sa veste ?', 'Il ne fait pas très froid', ['Il l\'a oubliée à l\'hôtel', 'Il vient de la salir'], 'ので : comme, parce que. あんまり 寒[さむ]く ない : pas très froid.'],
+  [1004, 1030.5, 'Quand va-t-il manger son pain ?', 'Une fois rentré chez lui', ['Tout de suite, en marchant', 'À midi, avec sa femme'], '家[いえ] に 帰[かえ]って から : après être rentré à la maison.'],
+  [1195, 1210.5, 'Pourquoi n\'entre-t-il pas dans la librairie ?', 'Il n\'a pas le temps', ['Elle est encore fermée', 'Il n\'aime pas lire'], '時間[じかん] が ない から : parce que je n\'ai pas le temps.']
+] };
 const $ = s => document.querySelector(s), E = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const lis = (k, d) => { try { return JSON.parse(localStorage.getItem('jv:' + k)) ?? d; } catch { return d; } }, ecris = (k, v) => { try { localStorage.setItem('jv:' + k, JSON.stringify(v)); return true; } catch { return false; } };
 const RB = /([\u3400-\u9fff々〆ヶ0-9０-９,]+)\[([^\]]+)\]/g, furi = s => E(s).replace(RB, '<ruby>$1<rt>$2</rt></ruby>'), brut = s => String(s).replace(RB, '$1'), mm = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
@@ -50,22 +60,22 @@ const RB = /([\u3400-\u9fff々〆ヶ0-9０-９,]+)\[([^\]]+)\]/g, furi = s => E(
 const mixte = s => furi(s).replace(/ (?=[\u3040-\u30ff])/g, ' ');
 const toast = t => { const z = $('#toast'); z.textContent = t; z.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => z.classList.remove('on'), 3200); };
 const catalogue = () => { const l = lis('liste', []); return [...Object.values(BASE), ...l.filter(x => !BASE[x.id])]; };
-let V = null, st = null, R = { ja: 1, kana: 1, fr: 0, stop: 0, quiz: 1, v: 1, ...lis('regl', {}) }, Q = {}, M = lis('mots', []), J = null, pret = false, i = -1, vu = -1, dern = 0, ong = 'quiz', cur = null, repris = false, melange = {}, fige = null, horl = 0, apiOk = false, depart = null;
+let V = null, st = null, R = { ja: 1, kana: 1, fr: 0, stop: 0, quiz: 1, v: 1, ...lis('regl', {}) }, Q = {}, M = lis('mots', []), J = null, pret = false, i = -1, vu = -1, dern = 0, ong = 'quiz', cur = null, repris = false, melange = {}, fige = null, horl = 0, apiOk = false, depart = null, X = null, micro = null, voix = null;
 const N = () => V.q.length, bonnes = () => Object.values(Q).filter(x => x.ok).length;
 /* ---------- l'accueil : toutes les vidéos ---------- */
 function accueil() {
-  ferme(); document.title = 'Mes vidéos en japonais'; $('#titre').textContent = 'Mes vidéos en japonais'; $('#sous').textContent = 'Choisis une vidéo, ou ajoutes-en une.'; $('#retour').hidden = true; $('#film').hidden = true; const z = $('#acc'); z.hidden = false;
+  ferme(); document.title = 'Mes vidéos en japonais'; $('#titre').textContent = 'Mes vidéos en japonais'; $('#sous').textContent = 'Choisis une vidéo, ou ajoutes-en une.'; $('#retour').hidden = true; $('#film').hidden = true; $('#etp').hidden = true; const z = $('#acc'); z.hidden = false;
   z.innerHTML = `<div class="liste">${catalogue().map(v => { const q = Object.values(lis('q:' + v.id, {})), t = lis('t:' + v.id, 0); return `<div class="carte"><a href="#v=${E(v.id)}"><img src="https://i.ytimg.com/vi/${E(v.id)}/hqdefault.jpg" alt="" loading="lazy"><span class="ct"><strong>${E(v.titre)}</strong><span class="s m">${[v.chaine, v.duree, v.niveau].filter(Boolean).map(E).join(', ')}</span><span class="s m">${q.length ? `${q.filter(x => x.ok).length} sur ${q.length} aux questions${q.length < v.q.length ? `, encore ${v.q.length - q.length}` : ''}` : t > 20 ? `Arrêtée à ${mm(t)}` : 'Pas encore regardée'}</span></span></a>${BASE[v.id] ? '' : `<button class="lien ret" data-r1="${E(v.id)}">Retirer</button>`}</div>`; }).join('')}
   <div class="depot"><h2>Ajouter une vidéo</h2><p class="m s">Dépose ici le fichier préparé par Claude. Il reste dans ce navigateur.</p><button class="go" id="choix">Choisir un fichier</button></div></div>
   <section class="cadre"><h2>Mes mots</h2><div id="mesmots" style="margin-top:10px">${hMots()}</div></section>`;
 }
 const hMots = () => M.length ? `<ul class="mots">${M.map((m, k) => `<li><span><span lang="ja" style="font-size:20px">${furi(m[0])}</span><br><span class="s m">${mixte(m[1])}</span></span><button class="lien" data-x="${k}">Retirer</button></li>`).join('')}</ul><p class="row" style="margin-top:14px"><button id="copie">Copier la liste</button><span class="s m">À coller dans Mon japonais, onglet Mots de la vidéo.</span></p>` : '<p class="m">Touche un mot dans les sous-titres, puis « Garder ce mot ». Il arrivera ici.</p>';
-function ferme() { bulle(); clearInterval(horl); if (V && pret) ecris('t:' + V.id, temps()); try { J?.destroy?.(); } catch { } J = null; pret = false; V = null; }
-function ouvre(id, t) {
-  const v = catalogue().find(x => x.id === id); if (!v) return void (location.hash = ''); ferme(); V = v; st = lis('st:' + id); Q = lis('q:' + id, {}); cur = null; melange = {}; i = -1; vu = -1; fige = null; repris = false; ong = 'quiz'; depart = t ?? lis('t:' + id, 0); dern = depart; tic.s = depart;
-  document.title = v.titre; $('#titre').textContent = v.titre; $('#sous').textContent = `Vidéo de ${v.chaine}, sur YouTube`; $('#retour').hidden = false; $('#acc').hidden = true; $('#film').hidden = false; $('.ecran').innerHTML = '<div id="yt"></div>'; bas(); panneau(); lance(); scrollTo(0, 0);
+function ferme() { bulle(); clearInterval(horl); if (V && pret) ecris('t:' + V.cle, temps()); try { J?.destroy?.(); } catch { } J = null; pret = false; V = null; X = null; micro?.stop?.(); voix = null; }
+function ouvre(id, t, ex) {
+  let v = catalogue().find(x => x.id === id); if (!v) return void (location.hash = ''); ferme(); if (ex) { v = { ...v, cle: id + ':' + ex.a, q: [...v.q, ...(PLUS[id] || [])].filter(q => q[0] >= ex.a && q[1] <= ex.fin).sort((a, b) => a[1] - b[1]) }; X = { ...ex, e: 1, k: 0, f: [], ...lis('x:' + v.cle, {}) }; if (X.f.length > 2) { X.f = []; X.e = 1; } if (X.e === 3) X.k = 0; } else v = { ...v, cle: id }; V = v; st = lis('st:' + id); Q = lis('q:' + v.cle, {}); if (X?.e === 1) { Q = {}; ecris('q:' + v.cle, Q); } cur = null; melange = {}; i = -1; vu = -1; fige = null; repris = false; ong = 'quiz'; depart = t ?? lis('t:' + v.cle, 0); if (X && !(depart >= X.a && depart < X.fin - 5)) depart = X.a; dern = depart; tic.s = depart;
+  document.title = v.titre; $('#titre').textContent = v.titre; $('#sous').textContent = X ? `L'extrait du jour, de ${mm(X.a)} à ${mm(X.fin)}. Vidéo de ${v.chaine}, sur YouTube` : `Vidéo de ${v.chaine}, sur YouTube`; etapes(); $('#retour').hidden = false; $('#acc').hidden = true; $('#film').hidden = false; $('.ecran').innerHTML = '<div id="yt"></div>'; bas(); panneau(); lance(); scrollTo(0, 0);
 }
-function route() { const h = new URLSearchParams(location.hash.slice(1)), id = h.get('v'), t = h.has('t') ? Math.max(0, +h.get('t') || 0) : null; if (!id) return accueil(); if (V?.id === id) { if (t !== null) va(t); return; } ouvre(id, t); }
+function route() { const h = new URLSearchParams(location.hash.slice(1)), id = h.get('v'), t = h.has('t') ? Math.max(0, +h.get('t') || 0) : null; if (!id) return accueil(); if (+h.get('fin')) return ouvre(id, null, { a: t || 0, fin: +h.get('fin'), r: (h.get('r') || '').split(',').map(Number).filter(Boolean) }); if (V?.id === id && !X) { if (t !== null) va(t); return; } ouvre(id, t); }
 /* ---------- YouTube ---------- */
 window.onYouTubeIframeAPIReady = () => { apiOk = true; lance(); };
 function lance() { if (!apiOk || !V || J) return; const moi = V; J = new YT.Player('yt', { videoId: V.id, host: 'https://www.youtube-nocookie.com', playerVars: { rel: 0, playsinline: 1, cc_load_policy: 0, iv_load_policy: 3, hl: 'fr', origin: location.origin, start: Math.floor(depart) }, events: {
@@ -75,11 +85,12 @@ function lance() { if (!apiOk || !V || J) return; const moi = V; J = new YT.Play
 const temps = () => pret ? J.getCurrentTime() || 0 : 0, joue = () => pret && J.getPlayerState() === 1, lire = () => pret && J.playVideo(), pause = () => pret && J.pauseVideo(), va = t => { if (!pret) return; dern = t; fige = null; J.seekTo(Math.max(0, t), true); };
 const finP = k => st.l[k + 1]?.[0] ?? st.l[k][0] + 6;
 function tic() {
-  const t = temps(), pas = t - dern; if (Math.abs(t - (tic.s || 0)) > 5) { tic.s = t; ecris('t:' + V.id, t); }
+  const t = temps(), pas = t - dern; if (Math.abs(t - (tic.s || 0)) > 5) { tic.s = t; ecris('t:' + V.cle, t); }
+  if (X && X.e < 3 && t >= X.fin && dern < X.fin) { dern = t; pause(); return etape(X.e + 1, 1); }
   /* la vidéo s'arrête quand la réponse vient d'être dite */
-  if (joue() && R.quiz && pas > 0 && pas < 1.5) { const n = V.q.findIndex((q, k) => dern < q[1] && t >= q[1] && !Q[k]); if (n >= 0) { pause(); cur = n; ong = 'quiz'; panneau(); $('#panneau').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
+  if (joue() && (X ? X.e === 2 : R.quiz) && pas > 0 && pas < 1.5) { const n = V.q.findIndex((q, k) => dern < q[1] && t >= q[1] && !Q[k]); if (n >= 0) { pause(); cur = n; ong = 'quiz'; panneau(); $('#panneau').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
   if (st) {
-    if (joue() && R.stop && i >= 0 && pas > 0 && pas < 1.5) { const f = finP(i) - .12; if (dern < f && t >= f && fige !== i) { fige = i; pause(); } }
+    if (joue() && (R.stop && X?.e !== 1 || X?.e === 3) && i >= 0 && pas > 0 && pas < 1.5) { const f = finP(i) - .12; if (dern < f && t >= f && fige !== i) { fige = i; pause(); if (X?.e === 3) { X.dit = 1; panneau(); } } }
     if (fige === null || joue()) { let k = -1; while (k + 1 < st.l.length && st.l[k + 1][0] <= t + .05) k++; if (fige !== null && k !== fige) fige = null; if (k !== i && !(fige !== null)) { i = k; phrase(); } }
   }
   const p = $('#pub'); if (p) p.hidden = !(V.pub && t >= V.pub[0] && t < V.pub[1]); dern = t;
@@ -87,29 +98,51 @@ function tic() {
 /* ---------- les sous-titres ---------- */
 function bas() {
   if (!st) { $('#bas').innerHTML = `<div class="depot" id="depot"><h2>Ajoute tes sous-titres</h2><p class="m s">Dépose ici le fichier de sous-titres de cette vidéo. Il reste dans ce navigateur, il n'est envoyé nulle part.</p><button class="go" id="choix">Choisir le fichier</button></div>`; return; }
+  if (X?.e === 1) { $('#bas').innerHTML = '<div class="sst" id="sst"></div><div class="barre"><button class="go" id="play" data-b="play">Lire</button><button data-b="moins">Reculer de 10 secondes</button></div>'; i = -2; boutons(); phrase(); return; }
+  if (X?.e === 3) { $('#bas').innerHTML = '<div class="sst" id="sst"></div><div class="barre"><button data-b="rp">‹ Avant</button><button class="go" data-b="rr">Écouter la phrase</button><button data-b="rs">Phrase suivante ›</button><button data-b="vit" id="vit"></button></div>'; i = -2; vu = -1; boutons(); phrase(); return; }
   $('#bas').innerHTML = `<div class="sst" id="sst"></div><div class="barre"><button data-b="prec" aria-label="Phrase précédente">‹ Avant</button><button data-b="redit">Réécouter la phrase</button><button class="go" id="play" data-b="play">Lire</button><button data-b="suiv" aria-label="Phrase suivante">Après ›</button><button data-b="trad" id="trad">Traduire</button><button data-b="vit" id="vit"></button><button class="go" id="pub" data-b="pub" hidden>Passer la publicité</button></div>
-  <div class="opts" style="margin-top:12px">${[['ja', 'Japonais'], ['kana', 'Kana'], ['fr', 'Français en continu'], ['stop', 'Pause après chaque phrase'], ['quiz', 'Questions pendant la vidéo']].map(([k, t]) => `<label><input type="checkbox" data-r="${k}" ${R[k] ? 'checked' : ''}>${t}</label>`).join('')}</div>`; i = -2; vu = -1; boutons(); phrase();
+  <div class="opts" style="margin-top:12px">${[['ja', 'Japonais'], ['kana', 'Kana'], ['fr', 'Français en continu'], ['stop', 'Pause après chaque phrase'], ...(X ? [] : [['quiz', 'Questions pendant la vidéo']])].map(([k, t]) => `<label><input type="checkbox" data-r="${k}" ${R[k] ? 'checked' : ''}>${t}</label>`).join('')}</div>`; i = -2; vu = -1; boutons(); phrase();
 }
 function phrase() {
-  const z = $('#sst'); if (!z) return; bulle(); const x = st.l[i]; z.classList.toggle('sans', !R.kana);
+  const z = $('#sst'); if (!z) return; bulle(); if (X?.e === 1) { z.innerHTML = '<p class="m">Pas de sous-titres pour cette fois. Écoute, regarde, devine.</p>'; return; } const x = X?.e === 3 ? st.l[cue()] : st.l[i]; z.classList.toggle('sans', !R.kana);
   if (!x) { z.innerHTML = '<p class="m">Lance la vidéo : les phrases s\'affichent ici. Touche un mot pour le comprendre.</p>'; return; }
   const jp = x[1].map((t, k) => typeof t === 'string' ? E(t) : `<span class="mt" role="button" tabindex="0" data-k="${k}">${furi(t[0])}</span>`).join('');
-  z.innerHTML = `${R.ja ? `<p class="jp" lang="ja">${jp}</p>` : ''}${R.fr || vu === i ? `<p class="fr">${E(x[2])}</p>` : R.ja ? '' : '<p class="m">Écoute…</p>'}`; $('#trad').disabled = !!R.fr;
+  z.innerHTML = `${R.ja || X?.e === 3 ? `<p class="jp" lang="ja">${jp}</p>` : ''}${R.fr || vu === i || X?.e === 3 ? `<p class="fr">${E(x[2])}</p>` : R.ja ? '' : '<p class="m">Écoute…</p>'}`; if ($('#trad')) $('#trad').disabled = !!R.fr;
 }
 const boutons = () => { const b = $('#play'); if (b) b.textContent = joue() ? 'Pause' : 'Lire'; const v = $('#vit'); if (v) v.textContent = R.v === 1 ? 'Ralentir' : 'Vitesse normale'; };
-const B = { play: () => joue() ? pause() : lire(), redit: () => { if (i < 0) return; const t = st.l[i][0]; va(t); lire(); }, prec: () => { va(st.l[Math.max(0, i - 1)][0]); lire(); }, suiv: () => { va(st.l[Math.min(st.l.length - 1, i + 1)][0]); lire(); }, trad: () => { vu = vu === i ? -1 : i; phrase(); }, vit: () => { R.v = R.v === 1 ? .75 : 1; ecris('regl', R); if (pret) J.setPlaybackRate(R.v); boutons(); }, pub: () => { va(V.pub[1]); lire(); } };
+const B = { play: () => joue() ? pause() : lire(), redit: () => { if (i < 0) return; const t = st.l[i][0]; va(t); lire(); }, prec: () => { va(st.l[Math.max(0, i - 1)][0]); lire(); }, suiv: () => { va(st.l[Math.min(st.l.length - 1, i + 1)][0]); lire(); }, trad: () => { vu = vu === i ? -1 : i; phrase(); }, vit: () => { R.v = R.v === 1 ? .75 : 1; ecris('regl', R); if (pret) J.setPlaybackRate(R.v); boutons(); }, pub: () => { va(V.pub[1]); lire(); }, moins: () => { va(Math.max(X.a, temps() - 10)); }, rr: () => { X.dit = 0; const c = cue(); va(st.l[c][0]); i = c; fige = null; lire(); panneau(); }, rs: () => { if (X.k >= X.r.length - 1) return etape(4); X.k++; X.dit = 0; phrase(); B.rr(); }, rp: () => { X.k = Math.max(0, X.k - 1); X.dit = 0; phrase(); B.rr(); } };
+/* ---------- l'extrait du jour : regarder, comprendre, répéter ---------- */
+const cue = () => { const r = X.r[X.k]; let m = 0; st.l.forEach((x, k) => { if (Math.abs(x[0] - r) < Math.abs(st.l[m][0] - r)) m = k; }); return m; };
+function etapes() { const z = $('#etp'); z.hidden = !X; if (X) z.innerHTML = ['Regarde sans sous-titres', 'Avec les sous-titres et les questions', 'Répète cinq phrases'].map((x, k) => `<button data-e="${k + 1}" class="${X.f.includes(k + 1) ? 'fait' : ''}" ${X.e === k + 1 ? 'aria-current="step"' : ''}><i>${X.f.includes(k + 1) ? '✓' : k + 1}</i>${x}</button>`).join(''); }
+/* fini : l'étape d'avant est allée jusqu'au bout */
+function etape(e, fini) {
+  if (e > 1 && (fini || e === 4)) X.f = [...new Set([...X.f, e - 1])]; if (fini && e < 4) { X.att = e; X.fait = e - 1; } else { X.att = 0; X.e = e; X.k = 0; X.dit = 0; cur = null; ong = 'quiz'; fige = null; i = -2; pause(); if (e < 3) { va(X.a); if (e === 2) { Q = {}; melange = {}; ecris('q:' + V.cle, Q); } } }
+  ecris('x:' + V.cle, { e: X.att || Math.min(3, X.e), f: X.f }); etapes(); if (!X.att) bas(); panneau(); if (!X.att && e < 3) lire(); if (!X.att && e === 3 && st) B.rr(); if (X.att || e === 4) $('#panneau').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+const hX = () => {
+  if (X.att === 2) return '<div class="pile"><p class="q">Première écoute finie.</p><p>Qu\'est-ce que tu as attrapé ? Dis-le à voix haute, en japonais ou en français. Même trois mots, c\'est bien.</p><p class="m">Maintenant, la même chose avec les sous-titres. La vidéo s\'arrêtera toute seule pour te poser des questions.</p><div><button class="go" data-e="2">Revoir avec les sous-titres</button></div></div>';
+  if (X.att === 3) return `<div class="pile"><p class="q">${bonnes()} sur ${N()} aux questions</p><p>Dernière étape : répète cinq phrases de la vidéo, en imitant la voix, le rythme et les pauses.</p><div><button class="go" data-e="3">Répéter</button></div></div>`;
+  if (X.e === 1) return '<div class="pile"><p class="q">Regarde une fois, sans aide.</p><p>C\'est normal de ne pas tout saisir. Essaie de comprendre :</p><p>où est-on ?<br>de quoi parle la personne ?<br>qu\'est-ce qu\'elle fait ?</p><p class="m">Pas de pause, pas de sous-titres. La suite s\'ouvre à la fin de l\'extrait.</p></div>';
+  if (X.e === 4) return '<div class="pile"><p class="q">L\'extrait est fini. Bien joué !</p><p>Retourne dans Mon japonais pour raconter ce que tu as vu.</p><div class="row"><button data-e="3">Répéter encore</button><button data-e="2">Revoir l\'extrait</button></div></div>';
+  if (X.e === 3) return `<div class="pile"><p class="s m">Phrase ${X.k + 1} sur ${X.r.length}</p>${X.dit ? '<p class="q">À toi : répète-la à voix haute.</p><p class="m">Même mélodie, même vitesse. Recommence jusqu\'à ce que ça coule.</p>' : '<p class="q">Écoute bien…</p>'}<div class="row">${navigator.mediaDevices && window.MediaRecorder ? `<button id="enr">${micro ? 'J\'ai fini' : voix ? 'Me réenregistrer' : 'M\'enregistrer'}</button>` : ''}${voix ? '<button id="moi">M\'écouter</button>' : ''}</div><div class="row"><button class="${X.dit ? 'go' : ''}" data-b="rs">${X.k < X.r.length - 1 ? 'Phrase suivante' : 'Terminer'}</button><button data-b="rr">Réécouter</button></div></div>`;
+  return '';
+};
+async function enregistre() {
+  if (micro) return micro.stop(); pause(); try { const f = await navigator.mediaDevices.getUserMedia({ audio: true }), l = [], m = new MediaRecorder(f); m.ondataavailable = e => l.push(e.data); m.onstop = () => { f.getTracks().forEach(x => x.stop()); micro = null; if (!X) return; voix = URL.createObjectURL(new Blob(l, { type: m.mimeType })); panneau(); }; m.start(); micro = m; panneau(); } catch { micro = null; toast('Le micro n\'est pas autorisé pour ce site.'); }
+}
 /* un mot : son sens, sa forme de base, la règle */
 function bulle() { $('#bul')?.remove(); $('.mt.on')?.classList.remove('on'); if (repris) { repris = false; lire(); } }
 function mot(el) {
-  const etait = joue() || repris; repris = false; bulle(); pause(); const x = st.l[i], o = x[1][+el.dataset.k]; if (!Array.isArray(o)) return; const w = o.slice(1), t = o[0].replace(/[「」『』、。！!？?…〜]/g, ''); repris = etait; el.classList.add('on');
+  const etait = joue() || repris; repris = false; bulle(); pause(); const x = X?.e === 3 ? st.l[cue()] : st.l[i], o = x[1][+el.dataset.k]; if (!Array.isArray(o)) return; const w = o.slice(1), t = o[0].replace(/[「」『』、。！!？?…〜]/g, ''); repris = etait; el.classList.add('on');
   const d = document.createElement('div'); d.id = 'bul'; const base = w[0] || t; d.innerHTML = `<div><p class="gr" lang="ja">${furi(t)}</p>${w[0] ? `<p class="s m">Forme de base : <span lang="ja">${furi(w[0])}</span></p>` : ''}${w[1] ? `<p>${mixte(w[1])}</p>` : ''}</div>${w[2].map(([f, s, r]) => st.r[r] ? `<details><summary><b lang="ja">${furi(f)}</b> ${mixte(s)}</summary><p class="s regle"><strong>${mixte(st.r[r][0])}</strong><br>${mixte(st.r[r][1])}</p></details>` : `<p class="s"><b lang="ja">${furi(f)}</b> ${mixte(s)}</p>`).join('')}<div class="row">${w[1] ? M.some(m => m[0] === base) ? '<span class="s m">Déjà dans tes mots</span>' : '<button id="garde">Garder ce mot</button>' : ''}<button id="ferme">${etait ? 'Reprendre la vidéo' : 'Fermer'}</button></div>`;
   document.body.append(d); const r = el.getBoundingClientRect(), b = d.getBoundingClientRect(); d.style.left = Math.max(12, Math.min(innerWidth - b.width - 12, r.left + r.width / 2 - b.width / 2)) + scrollX + 'px'; d.style.top = Math.max(8, r.top - b.height - 8) + scrollY + 'px';
   $('#garde')?.addEventListener('click', () => { M.unshift([base, w[1]]); ecris('mots', M); $('#garde').replaceWith('Gardé'); panneau(); }); $('#ferme').onclick = bulle;
 }
 /* ---------- à droite : les questions et les mots ---------- */
 function panneau() {
-  $('#ong').innerHTML = [['quiz', 'Questions'], ['mots', `Mes mots${M.length ? ` (${M.length})` : ''}`]].map(([k, t]) => `<button data-o="${k}" aria-pressed="${ong === k}">${t}</button>`).join('');
+  $('#ong').innerHTML = [['quiz', X ? 'Étape' : 'Questions'], ['mots', `Mes mots${M.length ? ` (${M.length})` : ''}`]].map(([k, t]) => `<button data-o="${k}" aria-pressed="${ong === k}">${t}</button>`).join('');
   const z = $('#panneau'), n = Object.keys(Q).length;
+  if (X && ong === 'quiz' && cur === null && (X.att || X.e !== 2)) { z.innerHTML = hX(); return; }
   if (ong === 'mots') { z.innerHTML = hMots(); return; }
   if (cur !== null) { const q = V.q[cur], r = Q[cur], l = melange[cur] ||= [q[3], ...q[4]].map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
     z.innerHTML = `<div class="pile"><p class="s m">Question ${cur + 1} sur ${N()}</p><p class="q">${E(q[2])}</p><div class="rep">${l.map((x, k) => `<button data-c="${k}" ${r ? 'disabled' : ''} class="${r ? x === q[3] ? 'bon' : x === r.x ? 'faux' : '' : ''}">${E(x)}</button>`).join('')}</div>${r ? `<p><strong style="color:var(--${r.ok ? 'ok' : 'shu'})">${r.ok ? 'Oui !' : 'Non.'}</strong> <span lang="ja">${mixte(q[5])}</span></p><div class="row"><button class="go" id="cont">Continuer la vidéo</button><button id="passage">Réécouter le passage</button></div>` : '<div class="row"><button class="lien" id="passage">Réécouter avant de répondre</button></div>'}</div>`; return; }
@@ -117,29 +150,30 @@ function panneau() {
   z.innerHTML = `<div class="pile">${n ? `<p class="q">${bonnes()} sur ${n}</p><div class="av"><i style="width:${100 * n / N()}%"></i></div>` : ''}${p < 0 ? '<p>Toutes les questions sont faites.</p>' : `<p>${n ? `Prochaine question vers ${mm(V.q[p][1])}.` : `${N()} questions t'attendent. La vidéo s'arrête toute seule quand la réponse vient d'être dite.`}</p>${n ? `<div><button id="saute">Aller juste avant</button></div>` : ''}`}${n ? `<div class="s pile" style="gap:5px">${V.q.map((q, k) => Q[k] ? `<div class="row" style="flex-wrap:nowrap"><b style="color:var(--${Q[k].ok ? 'ok' : 'shu'})">${Q[k].ok ? 'Oui' : 'Non'}</b><button class="lien" style="text-align:left" data-q="${k}">${E(q[2])}</button></div>` : '').join('')}</div><div><button class="lien" id="refaire">Recommencer les questions</button></div>` : ''}</div>`;
 }
 /* un fichier de vidéo : sous-titres seuls pour une vidéo connue, ou vidéo complète avec son titre et ses questions */
+const meta0 = ({ l, r, ...m }) => m;
 function charge(txt) {
   let d; try { d = JSON.parse(txt); } catch { } if (!d?.l?.length || !d.r || !/^[\w-]{11}$/.test(d.id || '')) return toast('Ce fichier n\'est pas un fichier de vidéo.'); const complet = Array.isArray(d.q) && d.titre && d.chaine;
   if (!complet && !BASE[d.id]) return toast('Il manque le titre et les questions dans ce fichier.');
   if (complet) { const { l, r, ...meta } = d; ecris('liste', [...lis('liste', []).filter(x => x.id !== d.id), meta]); } const garde = ecris('st:' + d.id, { id: d.id, l: d.l, r: d.r });
   if (!garde) toast('Il n\'y a plus de place dans ce navigateur. Retire une vidéo, puis réessaie.'); else toast('Vidéo ajoutée');
-  if (V?.id === d.id) { st = { id: d.id, l: d.l, r: d.r }; bas(); } else if (V) toast('C\'est le fichier d\'une autre vidéo : elle est dans ta liste.'); else if (garde) location.hash = 'v=' + d.id;
+  if (V?.id === d.id) { st = { id: d.id, l: d.l, r: d.r }; if (complet && !X) V = { ...meta0(d), cle: d.id }; bas(); } else if (V) toast('C\'est le fichier d\'une autre vidéo : elle est dans ta liste.'); else if (garde) location.hash = 'v=' + d.id;
 }
 /* ---------- les actions ---------- */
 document.addEventListener('click', e => {
   if (!e.target.isConnected) return;
   const m = e.target.closest('.mt'); if (m) return mot(m); if (!e.target.closest('#bul') && $('#bul')) bulle(); const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.b) B[d.b](); else if (d.o) { ong = d.o; panneau(); } else if (d.x) { M.splice(+d.x, 1); ecris('mots', M); if (V) panneau(); else $('#mesmots').innerHTML = hMots(); }
+  if (d.e) { if (X.f.includes(+d.e - 1) || +d.e <= X.e || X.att >= +d.e) { voix = null; if (+d.e === 3 && !st) return toast('Ajoute d\'abord les sous-titres'); etape(+d.e); } else toast('Termine d\'abord l\'étape d\'avant'); } else if (b.id === 'enr') enregistre(); else if (b.id === 'moi') { pause(); new Audio(voix).play(); } else if (d.b) { if (/^r[rsp]$/.test(d.b)) { if (d.b !== 'rr') voix = null; } B[d.b](); } else if (d.o) { ong = d.o; panneau(); } else if (d.x) { M.splice(+d.x, 1); ecris('mots', M); if (V) panneau(); else $('#mesmots').innerHTML = hMots(); }
   else if (d.r1) { if (b.dataset.sur) { ecris('liste', lis('liste', []).filter(x => x.id !== d.r1)); try { ['st:', 'q:', 't:'].forEach(k => localStorage.removeItem('jv:' + k + d.r1)); } catch { } accueil(); } else { b.dataset.sur = 1; b.textContent = 'Toucher encore pour retirer'; } }
-  else if (d.c) { const q = V.q[cur], x = melange[cur][+d.c]; Q[cur] = { x, ok: x === q[3] ? 1 : 0 }; ecris('q:' + V.id, Q); panneau(); $('#cont').focus({ preventScroll: true }); }
+  else if (d.c) { const q = V.q[cur], x = melange[cur][+d.c]; Q[cur] = { x, ok: x === q[3] ? 1 : 0 }; ecris('q:' + V.cle, Q); panneau(); $('#cont').focus({ preventScroll: true }); }
   else if (d.q) { cur = +d.q; panneau(); }
   else if (b.id === 'cont') { cur = null; panneau(); lire(); } else if (b.id === 'passage') { const q = V.q[cur]; va(q[0]); lire(); } else if (b.id === 'saute') { va(V.q[V.q.findIndex((_, k) => !Q[k])][0]); lire(); }
-  else if (b.id === 'refaire') { Q = {}; melange = {}; cur = null; ecris('q:' + V.id, Q); panneau(); } else if (b.id === 'choix') $('#fich').click();
+  else if (b.id === 'refaire') { Q = {}; melange = {}; cur = null; ecris('q:' + V.cle, Q); panneau(); } else if (b.id === 'choix') $('#fich').click();
   else if (b.id === 'copie') navigator.clipboard.writeText(M.map(m => `${m[0]} = ${m[1]}`).join('\n')).then(() => toast('Liste copiée'), () => toast('La copie n\'a pas marché'));
   else if (b.id === 'mode') { const n = sombre() ? 'jour' : 'nuit'; ecris('mode', n); mode(n); }
 });
 document.addEventListener('change', async e => { const k = e.target.dataset?.r; if (k) { R[k] = e.target.checked ? 1 : 0; ecris('regl', R); if (k === 'stop') fige = null; phrase(); } if (e.target.id === 'fich' && e.target.files[0]) { const f = await e.target.files[0].text(); e.target.value = ''; charge(f); } });
 document.addEventListener('dragover', e => e.preventDefault()); document.addEventListener('drop', async e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) charge(await f.text()); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') return bulle(); if (e.target.classList?.contains('mt') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); return mot(e.target); } if (/^(INPUT|BUTTON|SUMMARY)$/.test(e.target.tagName) && e.key === ' ' || e.metaKey || e.ctrlKey || e.altKey || !st || !V) return; const a = { ' ': 'play', ArrowLeft: 'prec', ArrowRight: 'suiv', r: 'redit', t: 'trad' }[e.key]; if (a) { e.preventDefault(); B[a](); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') return bulle(); if (e.target.classList?.contains('mt') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); return mot(e.target); } if (/^(INPUT|BUTTON|SUMMARY)$/.test(e.target.tagName) && e.key === ' ' || e.metaKey || e.ctrlKey || e.altKey || !st || !V || X && X.e !== 2) return; const a = { ' ': 'play', ArrowLeft: 'prec', ArrowRight: 'suiv', r: 'redit', t: 'trad' }[e.key]; if (a) { e.preventDefault(); B[a](); } });
 const sombre = () => { const m = document.documentElement.dataset.mode; return m ? m === 'nuit' : matchMedia('(prefers-color-scheme:dark)').matches; }, mode = m => { if (m) document.documentElement.dataset.mode = m; $('#mode').textContent = sombre() ? 'Mode clair' : 'Mode sombre'; };
-mode(lis('mode')); addEventListener('hashchange', route); addEventListener('pagehide', () => { if (V && pret) ecris('t:' + V.id, temps()); }); route();
+mode(lis('mode')); addEventListener('hashchange', route); addEventListener('pagehide', () => { if (V && pret) ecris('t:' + V.cle, temps()); }); route();
 </script></body></html>
