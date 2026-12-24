@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Mes vidéos en japonais</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#26211f;--mute:#6d645f;--soft:#f7f4f0;--line:#e3dcd5;--shu:#cf3421;--on:#fff;--ok:#2f7350;--mid:#8d5f06}
+@media(prefers-color-scheme:dark){:root:not([data-mode=jour]){color-scheme:dark;--bg:#1b1817;--ink:#f3ece5;--mute:#b3a79f;--soft:#262120;--line:#3d3634;--shu:#f0644e;--on:#1b1817;--ok:#84cfa3;--mid:#e6b85c}}
+:root[data-mode=nuit]{color-scheme:dark;--bg:#1b1817;--ink:#f3ece5;--mute:#b3a79f;--soft:#262120;--line:#3d3634;--shu:#f0644e;--on:#1b1817;--ok:#84cfa3;--mid:#e6b85c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 "Zen Maru Gothic",system-ui,sans-serif}p,h1,h2,h3{margin:0}
+.page{max-width:1500px;margin:0 auto;padding:16px 24px 40px;display:grid;gap:14px}header{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:space-between;align-items:baseline}h1{font:600 28px/1.3 "Klee One","Zen Maru Gothic",sans-serif}h2{font-size:18px}
+.m{color:var(--mute)}.s{font-size:15px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.pile{display:grid;gap:12px;align-content:start}
+button{font:500 16px/1.35 inherit;font-family:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:9px 16px;cursor:pointer}button:hover:not(:disabled){border-color:var(--ink)}button:disabled{opacity:.45;cursor:default}button.go{background:var(--shu);border-color:var(--shu);color:var(--on);font-weight:700}button.lien{border:0;border-radius:0;background:none;padding:2px 0;border-bottom:1px solid var(--line);font-size:15px}:focus-visible{outline:3px solid var(--mid);outline-offset:2px}
+.cols{display:grid;gap:18px;align-items:start}@media(min-width:1000px){.cols{grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr)}.cote{position:sticky;top:16px}}
+/* la vidéo laisse toujours la place aux sous-titres sous elle */
+.ecran{width:min(100%,calc((100vh - 330px)*16/9));min-width:min(100%,480px);margin:0 auto;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden}.ecran iframe{width:100%;height:100%;border:0;display:block}
+.sst{min-height:118px;text-align:center;display:grid;gap:4px;align-content:center;padding:6px 0}.sst .jp{font-size:clamp(22px,2.3vw,31px);line-height:1.95;font-weight:500}.sst .fr{font-size:19px;color:var(--mute)}
+.mt{cursor:pointer;border-radius:7px;padding:0 1px;display:inline-block}.mt:hover,.mt.on{background:color-mix(in srgb,var(--shu) 13%,var(--bg))}ruby{ruby-position:under}rt{font-size:.46em;color:var(--mute);font-weight:400}.sans rt{visibility:hidden}
+.barre{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;align-items:center}.opts{display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:center}.opts label{display:flex;gap:7px;align-items:center;font-size:15px;cursor:pointer}input[type=checkbox]{width:18px;height:18px;accent-color:var(--shu);margin:0}
+.cadre{border:1.5px solid var(--line);border-radius:18px;padding:18px 20px;background:var(--bg)}.ong{display:flex;gap:22px;border-bottom:1.5px solid var(--line);margin-bottom:14px}.ong button{border:0;border-radius:0;background:none;padding:6px 0 9px;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1.5px}.ong [aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--shu)}
+.q{font-size:20px;font-weight:500}.rep{display:grid;gap:9px}.rep button{text-align:left;padding:12px 16px;opacity:1}.rep .bon{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg));font-weight:700}.rep .faux{border-color:var(--shu);background:color-mix(in srgb,var(--shu) 12%,var(--bg))}
+.av{height:6px;border-radius:4px;background:var(--soft);overflow:hidden}.av i{display:block;height:100%;background:var(--shu)}.depot{border:2px dashed color-mix(in srgb,var(--ink) 28%,var(--bg));border-radius:18px;padding:22px;text-align:center;display:grid;gap:10px;justify-items:center}
+#bul{position:absolute;z-index:20;width:min(400px,calc(100vw - 24px));background:var(--bg);border:1.5px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:0 10px 34px rgba(0,0,0,.2);display:grid;gap:9px}#bul .gr{font-size:25px;line-height:1.9}#bul details{border-top:1px solid var(--line);padding-top:8px}#bul summary{cursor:pointer}#bul summary b{color:var(--mid)}#bul .regle{margin-top:6px;line-height:1.75}
+.mots{list-style:none;margin:0;padding:0}.mots li{display:flex;gap:12px;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:7px 0}#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:11px 20px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}#toast.on{opacity:1}
+@media(max-width:600px){.page{padding:12px 14px 30px}h1{font-size:23px}.barre button{padding:9px 12px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="page"><header><div><h1 id="titre"></h1><p class="s m" id="sous"></p></div><button class="lien" id="mode">Mode sombre</button></header>
+<div class="cols"><main class="pile"><div class="ecran"><div id="yt"></div></div><div id="bas"></div></main><aside class="cote"><div class="cadre"><div class="ong" id="ong"></div><div id="panneau" aria-live="polite"></div></div></aside></div></div>
+<div id="toast" role="status"></div>
+<script>
+/* Les questions sont écrites pour ce site. Les sous-titres viennent d'un fichier personnel, gardé dans ce navigateur : ils ne sont pas dans le site. */
+const V = { yt: 'VP9wGOuYfak', t: 'Un gâteau de Noël japonais', ch: 'Speak Japanese Naturally', pub: [1018, 1065], q: [
+  [25, 37, 'Pourquoi faut-il des œufs frais ?', 'Sinon, le gâteau ne gonfle pas', ['Sinon, le gâteau a mauvais goût', 'Sinon, le gâteau brûle trop vite'], 'ふくらむ : gonfler. 使[つか]わないと : si on n\'utilise pas.'],
+  [37, 48.8, 'Quel est le gâteau de Noël préféré des Japonais ?', 'Crème blanche et fraises', ['Crème au chocolat et noix', 'Glace à la vanille et fruits'], '白[しろ]い クリーム, la crème blanche, et いちご, les fraises.'],
+  [161, 171.8, 'Quel genre de beurre utilise-t-elle ?', 'Du beurre sans sel', ['Du beurre sans sucre', 'Du beurre allégé en gras'], '食塩[しょくえん] : le sel. 不[ふ] : « pas ». 使用[しよう] : l\'utilisation. Elle l\'explique juste après.'],
+  [225.9, 241.8, 'Elle a mis 0,6 gramme de sucre en trop. Que fait-elle ?', 'Elle décide de ne pas s\'en soucier', ['Elle retire un peu de sucre du bol', 'Elle recommence toute la pesée à zéro'], '気[き] に しない : ne pas s\'en faire. こと に します : je décide de.'],
+  [464, 470.8, 'À quoi sert le gant qu\'elle montre ?', 'À enlever les poils du chat', ['À sortir le gâteau du four', 'À laver les verres et les assiettes'], '毛[け] : les poils. 取[と]る : enlever. 手袋[てぶくろ] : le gant.'],
+  [761, 774.8, 'Quel est le problème du biscuit ce jour-là ?', 'Il est trop sec', ['Il est trop sucré', 'Il n\'est pas assez cuit'], 'パサパサ imite la sensation de quelque chose de sec.'],
+  [796, 826.8, 'Pourquoi a-t-elle fait une crème plus ferme ?', 'Pour faire des pères Noël en fraise', ['Pour emporter le gâteau dans le train', 'Pour que le gâteau tienne plus longtemps'], 'Si la crème est trop molle, le visage ne tient pas. La raison finit par から です.'],
+  [902, 924.8, 'Pourquoi achète-t-elle des fruits ?', 'Pour les offrir à sa professeure de kimono', ['Pour finir la décoration de son gâteau', 'Pour préparer le déjeuner de son fils'], '着物[きもの] の 先生[せんせい] : la professeure de kimono, qui vient chez elle ce soir-là.'],
+  [1081, 1099.8, 'Que découvre-t-elle au sujet du sapin du magasin ?', 'Il est à vendre', ['C\'est un vrai arbre', 'Il ne s\'allume plus'], 'Elle le prenait pour une décoration, 飾[かざ]り, mais il avait un prix.'],
+  [1144, 1160.8, 'Pourquoi est-elle si contente à la librairie ?', 'Un de ses livres a peut-être été vendu', ['Son livre préféré est en réduction', 'Une lectrice l\'a reconnue dans le rayon'], 'Il y en avait 5冊[ごさつ], cinq. Il en manque un, et elle dit かもしれません, « peut-être ».']
+] };
+const $ = s => document.querySelector(s), E = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const lis = (k, d) => { try { return JSON.parse(localStorage.getItem('jv:' + k)) ?? d; } catch { return d; } }, ecris = (k, v) => { try { localStorage.setItem('jv:' + k, JSON.stringify(v)); return true; } catch { return false; } };
+const RB = /([\u3400-\u9fff々〆ヶ0-9０-９,]+)\[([^\]]+)\]/g, furi = s => E(s).replace(RB, '<ruby>$1<rt>$2</rt></ruby>'), brut = s => String(s).replace(RB, '$1'), mm = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+/* du japonais au milieu d'une phrase française */
+const mixte = s => furi(s).replace(/ (?=[\u3040-\u30ff])/g, ' ');
+const toast = t => { const z = $('#toast'); z.textContent = t; z.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => z.classList.remove('on'), 3200); };
+let st = lis('st:' + V.yt), R = { ja: 1, kana: 1, fr: 0, stop: 0, quiz: 1, v: 1, ...lis('regl', {}) }, Q = lis('q:' + V.yt, {}), M = lis('mots', []), J = null, pret = false, i = -1, vu = -1, dern = 0, ong = 'quiz', cur = null, repris = false, melange = {}, fige = null;
+const N = V.q.length, bonnes = () => Object.values(Q).filter(x => x.ok).length;
+$('#titre').textContent = V.t; $('#sous').textContent = `Vidéo de ${V.ch}, sur YouTube`;
+/* ---------- YouTube ---------- */
+window.onYouTubeIframeAPIReady = () => { J = new YT.Player('yt', { videoId: V.yt, host: 'https://www.youtube-nocookie.com', playerVars: { rel: 0, playsinline: 1, cc_load_policy: 0, iv_load_policy: 3, hl: 'fr', origin: location.origin, start: Math.floor(lis('t:' + V.yt, 0)) }, events: {
+  onReady: () => { pret = true; J.setPlaybackRate(R.v); setInterval(tic, 100); }, onStateChange: () => boutons(),
+  onError: () => { $('.ecran').innerHTML = `<p style="color:#fff;padding:24px">YouTube refuse de lire cette vidéo ici. <a style="color:#fff" href="https://www.youtube.com/watch?v=${V.yt}" target="_blank" rel="noopener">Ouvrir sur YouTube</a></p>`; } } }); };
+{ const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => toast('YouTube ne répond pas. Vérifie ta connexion ou ton bloqueur de publicités.'); document.head.append(s); }
+const temps = () => pret ? J.getCurrentTime() || 0 : 0, joue = () => pret && J.getPlayerState() === 1, lire = () => pret && J.playVideo(), pause = () => pret && J.pauseVideo(), va = t => { if (!pret) return; dern = t; fige = null; J.seekTo(Math.max(0, t), true); };
+const finP = k => st.l[k + 1]?.[0] ?? st.l[k][0] + 6;
+function tic() {
+  const t = temps(), pas = t - dern; if (Math.abs(t - (tic.s || 0)) > 5) { tic.s = t; ecris('t:' + V.yt, t); }
+  /* la vidéo s'arrête quand la réponse vient d'être dite */
+  if (joue() && R.quiz && pas > 0 && pas < 1.5) { const n = V.q.findIndex((q, k) => dern < q[1] && t >= q[1] && !Q[k]); if (n >= 0) { pause(); cur = n; ong = 'quiz'; panneau(); $('#panneau').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
+  if (st) {
+    if (joue() && R.stop && i >= 0 && pas > 0 && pas < 1.5) { const f = finP(i) - .12; if (dern < f && t >= f && fige !== i) { fige = i; pause(); } }
+    if (fige === null || joue()) { let k = -1; while (k + 1 < st.l.length && st.l[k + 1][0] <= t + .05) k++; if (fige !== null && k !== fige) fige = null; if (k !== i && !(fige !== null)) { i = k; phrase(); } }
+  }
+  const p = $('#pub'); if (p) p.hidden = !(t >= V.pub[0] && t < V.pub[1]); dern = t;
+}
+/* ---------- les sous-titres ---------- */
+function bas() {
+  if (!st) { $('#bas').innerHTML = `<div class="depot" id="depot"><h2>Ajoute tes sous-titres</h2><p class="m s">Dépose ici le fichier « Sous-titres Fumi.json ». Il reste dans ce navigateur, il n'est envoyé nulle part.</p><button class="go" id="choix">Choisir le fichier</button><input type="file" id="fich" accept=".json,application/json" hidden></div>`; return; }
+  $('#bas').innerHTML = `<div class="sst" id="sst"></div><div class="barre"><button data-b="prec" aria-label="Phrase précédente">‹ Avant</button><button data-b="redit">Réécouter la phrase</button><button class="go" id="play" data-b="play">Lire</button><button data-b="suiv" aria-label="Phrase suivante">Après ›</button><button data-b="trad" id="trad">Traduire</button><button data-b="vit" id="vit"></button><button class="go" id="pub" data-b="pub" hidden>Passer la publicité</button></div>
+  <div class="opts" style="margin-top:12px">${[['ja', 'Japonais'], ['kana', 'Kana'], ['fr', 'Français en continu'], ['stop', 'Pause après chaque phrase'], ['quiz', 'Questions pendant la vidéo']].map(([k, t]) => `<label><input type="checkbox" data-r="${k}" ${R[k] ? 'checked' : ''}>${t}</label>`).join('')}</div>`; i = -2; vu = -1; boutons(); phrase();
+}
+function phrase() {
+  const z = $('#sst'); if (!z) return; bulle(); const x = st.l[i]; z.classList.toggle('sans', !R.kana);
+  if (!x) { z.innerHTML = '<p class="m">Lance la vidéo : les phrases s\'affichent ici. Touche un mot pour le comprendre.</p>'; return; }
+  const jp = x[1].map((t, k) => typeof t === 'string' ? E(t) : `<span class="mt" role="button" tabindex="0" data-k="${k}">${furi(t[0])}</span>`).join('');
+  z.innerHTML = `${R.ja ? `<p class="jp" lang="ja">${jp}</p>` : ''}${R.fr || vu === i ? `<p class="fr">${E(x[2])}</p>` : R.ja ? '' : '<p class="m">Écoute…</p>'}`; $('#trad').disabled = !!R.fr;
+}
+const boutons = () => { const b = $('#play'); if (b) b.textContent = joue() ? 'Pause' : 'Lire'; const v = $('#vit'); if (v) v.textContent = R.v === 1 ? 'Ralentir' : 'Vitesse normale'; };
+const B = { play: () => joue() ? pause() : lire(), redit: () => { if (i < 0) return; const t = st.l[i][0]; va(t); lire(); }, prec: () => { va(st.l[Math.max(0, i - 1)][0]); lire(); }, suiv: () => { va(st.l[Math.min(st.l.length - 1, i + 1)][0]); lire(); }, trad: () => { vu = vu === i ? -1 : i; phrase(); }, vit: () => { R.v = R.v === 1 ? .75 : 1; ecris('regl', R); if (pret) J.setPlaybackRate(R.v); boutons(); }, pub: () => { va(V.pub[1]); lire(); } };
+/* un mot : son sens, sa forme de base, la règle */
+function bulle() { $('#bul')?.remove(); $('.mt.on')?.classList.remove('on'); if (repris) { repris = false; lire(); } }
+function mot(el) {
+  const etait = joue() || repris; repris = false; bulle(); pause(); const x = st.l[i], o = x[1][+el.dataset.k]; if (!Array.isArray(o)) return; const w = o.slice(1), t = o[0].replace(/[「」『』、。！!？?…〜]/g, ''); repris = etait; el.classList.add('on');
+  const d = document.createElement('div'); d.id = 'bul'; const base = w[0] || t; d.innerHTML = `<div><p class="gr" lang="ja">${furi(t)}</p>${w[0] ? `<p class="s m">Forme de base : <span lang="ja">${furi(w[0])}</span></p>` : ''}${w[1] ? `<p>${mixte(w[1])}</p>` : ''}</div>${w[2].map(([f, s, r]) => st.r[r] ? `<details><summary><b lang="ja">${furi(f)}</b> ${mixte(s)}</summary><p class="s regle"><strong>${mixte(st.r[r][0])}</strong><br>${mixte(st.r[r][1])}</p></details>` : `<p class="s"><b lang="ja">${furi(f)}</b> ${mixte(s)}</p>`).join('')}<div class="row">${w[1] ? M.some(m => m[0] === base) ? '<span class="s m">Déjà dans tes mots</span>' : '<button id="garde">Garder ce mot</button>' : ''}<button id="ferme">${etait ? 'Reprendre la vidéo' : 'Fermer'}</button></div>`;
+  document.body.append(d); const r = el.getBoundingClientRect(), b = d.getBoundingClientRect(); d.style.left = Math.max(12, Math.min(innerWidth - b.width - 12, r.left + r.width / 2 - b.width / 2)) + scrollX + 'px'; d.style.top = Math.max(8, r.top - b.height - 8) + scrollY + 'px';
+  $('#garde')?.addEventListener('click', () => { M.unshift([base, w[1]]); ecris('mots', M); $('#garde').replaceWith('Gardé'); panneau(); }); $('#ferme').onclick = bulle;
+}
+/* ---------- à droite : les questions et les mots ---------- */
+function panneau() {
+  $('#ong').innerHTML = [['quiz', 'Questions'], ['mots', `Mes mots${M.length ? ` (${M.length})` : ''}`]].map(([k, t]) => `<button data-o="${k}" aria-pressed="${ong === k}">${t}</button>`).join('');
+  const z = $('#panneau'), n = Object.keys(Q).length;
+  if (ong === 'mots') { z.innerHTML = M.length ? `<ul class="mots">${M.map((m, k) => `<li><span><span lang="ja" style="font-size:20px">${furi(m[0])}</span><br><span class="s m">${mixte(m[1])}</span></span><button class="lien" data-x="${k}">Retirer</button></li>`).join('')}</ul><p style="margin-top:14px"><button id="copie">Copier la liste</button></p>` : '<p class="m">Touche un mot dans les sous-titres, puis « Garder ce mot ». Il arrivera ici.</p>'; return; }
+  if (cur !== null) { const q = V.q[cur], r = Q[cur], l = melange[cur] ||= [q[3], ...q[4]].map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    z.innerHTML = `<div class="pile"><p class="s m">Question ${cur + 1} sur ${N}</p><p class="q">${E(q[2])}</p><div class="rep">${l.map((x, k) => `<button data-c="${k}" ${r ? 'disabled' : ''} class="${r ? x === q[3] ? 'bon' : x === r.x ? 'faux' : '' : ''}">${E(x)}</button>`).join('')}</div>${r ? `<p><strong style="color:var(--${r.ok ? 'ok' : 'shu'})">${r.ok ? 'Oui !' : 'Non.'}</strong> <span lang="ja">${mixte(q[5])}</span></p><div class="row"><button class="go" id="cont">Continuer la vidéo</button><button id="passage">Réécouter le passage</button></div>` : '<div class="row"><button class="lien" id="passage">Réécouter avant de répondre</button></div>'}</div>`; return; }
+  const p = V.q.findIndex((_, k) => !Q[k]);
+  z.innerHTML = `<div class="pile">${n ? `<p class="q">${bonnes()} sur ${n}</p><div class="av"><i style="width:${100 * n / N}%"></i></div>` : ''}${p < 0 ? '<p>Toutes les questions sont faites.</p>' : `<p>${n ? `Prochaine question vers ${mm(V.q[p][1])}.` : `${N} questions t'attendent. La vidéo s'arrête toute seule quand la réponse vient d'être dite.`}</p>${n ? `<div><button id="saute">Aller juste avant</button></div>` : ''}`}${n ? `<div class="s pile" style="gap:5px">${V.q.map((q, k) => Q[k] ? `<div class="row" style="flex-wrap:nowrap"><b style="color:var(--${Q[k].ok ? 'ok' : 'shu'})">${Q[k].ok ? 'Oui' : 'Non'}</b><button class="lien" style="text-align:left" data-q="${k}">${E(q[2])}</button></div>` : '').join('')}</div><div><button class="lien" id="refaire">Recommencer les questions</button></div>` : ''}</div>`;
+}
+function charge(txt) { let d; try { d = JSON.parse(txt); } catch { } if (!d?.l?.length || !d.r || d.id !== V.yt) return toast('Ce fichier ne va pas avec cette vidéo.'); st = d; if (!ecris('st:' + V.yt, d)) toast('Ton navigateur ne peut pas garder le fichier : il faudra le redonner la prochaine fois.'); bas(); }
+/* ---------- les actions ---------- */
+document.addEventListener('click', e => {
+  if (!e.target.isConnected) return;
+  const m = e.target.closest('.mt'); if (m) return mot(m); if (!e.target.closest('#bul') && $('#bul')) bulle(); const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.b) B[d.b](); else if (d.o) { ong = d.o; panneau(); } else if (d.x) { M.splice(+d.x, 1); ecris('mots', M); panneau(); }
+  else if (d.c) { const q = V.q[cur], x = melange[cur][+d.c]; Q[cur] = { x, ok: x === q[3] ? 1 : 0 }; ecris('q:' + V.yt, Q); panneau(); $('#cont').focus({ preventScroll: true }); }
+  else if (d.q) { cur = +d.q; panneau(); }
+  else if (b.id === 'cont') { cur = null; panneau(); lire(); } else if (b.id === 'passage') { const q = V.q[cur]; va(q[0]); lire(); } else if (b.id === 'saute') { va(V.q[V.q.findIndex((_, k) => !Q[k])][0]); lire(); }
+  else if (b.id === 'refaire') { Q = {}; melange = {}; cur = null; ecris('q:' + V.yt, Q); panneau(); } else if (b.id === 'choix') $('#fich').click();
+  else if (b.id === 'copie') navigator.clipboard.writeText(M.map(m => `${brut(m[0])} : ${m[1]}`).join('\n')).then(() => toast('Liste copiée'), () => toast('La copie n\'a pas marché'));
+  else if (b.id === 'mode') { const n = sombre() ? 'jour' : 'nuit'; ecris('mode', n); mode(n); }
+});
+document.addEventListener('change', async e => { const k = e.target.dataset?.r; if (k) { R[k] = e.target.checked ? 1 : 0; ecris('regl', R); if (k === 'stop') fige = null; phrase(); } if (e.target.id === 'fich' && e.target.files[0]) charge(await e.target.files[0].text()); });
+document.addEventListener('dragover', e => e.preventDefault()); document.addEventListener('drop', async e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) charge(await f.text()); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') return bulle(); if (e.target.classList?.contains('mt') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); return mot(e.target); } if (/^(INPUT|BUTTON|SUMMARY)$/.test(e.target.tagName) && e.key === ' ' || e.metaKey || e.ctrlKey || e.altKey || !st) return; const a = { ' ': 'play', ArrowLeft: 'prec', ArrowRight: 'suiv', r: 'redit', t: 'trad' }[e.key]; if (a) { e.preventDefault(); B[a](); } });
+const sombre = () => { const m = document.documentElement.dataset.mode; return m ? m === 'nuit' : matchMedia('(prefers-color-scheme:dark)').matches; }, mode = m => { if (m) document.documentElement.dataset.mode = m; $('#mode').textContent = sombre() ? 'Mode clair' : 'Mode sombre'; };
+mode(lis('mode')); bas(); panneau();
+</script></body></html>
