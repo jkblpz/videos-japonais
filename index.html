@@ -59,7 +59,7 @@ const RB = /([\u3400-\u9fff々〆ヶ0-9０-９,]+)\[([^\]]+)\]/g, furi = s => E(
 /* du japonais au milieu d'une phrase française */
 const mixte = s => furi(s).replace(/ (?=[\u3040-\u30ff])/g, ' ');
 const toast = t => { const z = $('#toast'); z.textContent = t; z.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => z.classList.remove('on'), 3200); };
-const catalogue = () => { const l = lis('liste', []); return [...Object.values(BASE), ...l.filter(x => !BASE[x.id])]; };
+const catalogue = () => { const l = lis('liste', []); return [...Object.values(BASE).filter(b => !l.some(x => x.id === b.id)), ...l]; }; /* un fichier déposé remplace la vidéo de départ */
 let V = null, st = null, R = { ja: 1, kana: 1, fr: 0, stop: 0, quiz: 1, v: 1, ...lis('regl', {}) }, Q = {}, M = lis('mots', []), J = null, pret = false, i = -1, vu = -1, dern = 0, ong = 'quiz', cur = null, repris = false, melange = {}, fige = null, horl = 0, apiOk = false, depart = null, X = null, micro = null, voix = null;
 const N = () => V.q.length, bonnes = () => Object.values(Q).filter(x => x.ok).length;
 /* ---------- l'accueil : toutes les vidéos ---------- */
@@ -93,7 +93,7 @@ function tic() {
     if (joue() && (R.stop && X?.e !== 1 || X?.e === 3) && i >= 0 && pas > 0 && pas < 1.5) { const f = finP(i) - .12; if (dern < f && t >= f && fige !== i) { fige = i; pause(); if (X?.e === 3) { X.dit = 1; panneau(); } } }
     if (fige === null || joue()) { let k = -1; while (k + 1 < st.l.length && st.l[k + 1][0] <= t + .05) k++; if (fige !== null && k !== fige) fige = null; if (k !== i && !(fige !== null)) { i = k; phrase(); } }
   }
-  const p = $('#pub'); if (p) p.hidden = !(V.pub && t >= V.pub[0] && t < V.pub[1]); dern = t;
+  if (X && V.pub && joue() && t >= V.pub[0] && t < V.pub[1] - 1 && X.fin > V.pub[1]) { dern = V.pub[1]; va(V.pub[1]); return; } const p = $('#pub'); if (p) p.hidden = !(V.pub && t >= V.pub[0] && t < V.pub[1]); dern = t;
 }
 /* ---------- les sous-titres ---------- */
 function bas() {
